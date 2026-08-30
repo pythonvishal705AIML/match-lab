@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#241e33" />
+<link rel="manifest" href="manifest.webmanifest" />
+<title>Match Lab</title>
+<style>
+  :root{
+    --ink:#241e33; --paper:#f5f2f8; --card:#ffffff;
+    --raspberry:#c9296b; --teal:#1e7d74; --blush:#f7dfe9;
+    --gold:#c9922b; --line:#e2dcec; --muted:#6f6884;
+    --ok:#1e7d74; --warn:#c9922b; --bad:#a3103f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(120% 60% at 100% 0%, #efe6f2 0%, transparent 60%),
+      var(--paper);
+    color:var(--ink); padding:0 0 96px;
+    padding-top:env(safe-area-inset-top);
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+
+  header{padding:22px 16px 6px;max-width:520px;margin:0 auto}
+  .brand{font-family:Georgia,"Times New Roman",serif;font-size:26px;letter-spacing:.2px}
+  .brand em{font-style:italic;color:var(--raspberry)}
+  .tagline{font-size:12px;color:var(--muted);letter-spacing:.09em;text-transform:uppercase}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:16px;margin:12px auto;max-width:520px;box-shadow:0 1px 0 rgba(36,30,51,.02)}
+  .eyebrow{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .muted{color:var(--muted)} .small{font-size:12px}
+
+  label.field{display:grid;gap:5px;font-size:12px;color:var(--muted);margin-bottom:12px}
+  input,textarea,select{font:inherit;color:var(--ink);background:var(--card);
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+  textarea{resize:vertical}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--raspberry);outline-offset:1px;border-color:transparent}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+
+  .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:11px;
+    padding:11px 14px;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+  .btn.alt{background:var(--raspberry);border-color:var(--raspberry)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:500}
+
+  /* signature: dial */
+  .dial-wrap{display:flex;align-items:center;gap:16px}
+  .dial{position:relative;width:112px;height:112px;flex:none}
+  .dial svg{transform:rotate(-90deg)}
+  .dial .num{position:absolute;inset:0;display:grid;place-items:center;
+    font-family:Georgia,serif;font-size:30px}
+  .dial .num small{font-size:12px;color:var(--muted);font-family:system-ui}
+  .verdict{font-weight:700}
+  .verdict.hi{color:var(--ok)} .verdict.mid{color:var(--warn)} .verdict.lo{color:var(--bad)}
+
+  .meter{height:9px;background:var(--blush);border-radius:99px;overflow:hidden;margin:4px 0 2px}
+  .meter>i{display:block;height:100%;background:linear-gradient(90deg,var(--raspberry),var(--teal))}
+  .subscore{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;
+    font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .subscore:last-child{border-bottom:none}
+  .subscore b{font-variant-numeric:tabular-nums}
+  .subscore .meter{grid-column:1/-1}
+
+  ul.tips{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:7px;font-size:13px}
+  ul.tips li{display:flex;gap:8px}
+  ul.tips li::before{content:"→";color:var(--raspberry);font-weight:700}
+
+  .chip{display:inline-block;background:var(--blush);color:var(--raspberry);
+    border-radius:99px;padding:3px 10px;font-size:12px;margin:0 5px 5px 0;font-weight:600}
+
+  .starter{background:var(--paper);border-radius:11px;padding:10px 12px;margin:7px 0;font-size:13px;position:relative}
+  .starter .tone{font-weight:700;color:var(--teal);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+  .copy{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:11px;padding:3px 8px;cursor:pointer}
+
+  nav.tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.94);
+    backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:10}
+  nav.tabbar button{flex:1;background:none;border:none;color:var(--muted);font-size:11px;
+    display:grid;gap:3px;justify-items:center;cursor:pointer;padding:4px}
+  nav.tabbar button .ico{font-size:19px}
+  nav.tabbar button[aria-current="true"]{color:var(--raspberry);font-weight:700}
+
+  .view{display:none} .view.active{display:block}
+  .hint{background:var(--blush);border-radius:12px;padding:12px 14px;font-size:13px;color:#5a1a38}
+  .installbar{max-width:520px;margin:12px auto;display:none}
+  footer{max-width:520px;margin:20px auto 0;padding:0 16px;font-size:11px;color:var(--muted)}
+  a{color:var(--raspberry)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Match <em>Lab</em></div>
+  <div class="tagline">profile scoring · openers · works with any app</div>
+</header>
+
+<div class="installbar wrap"><button class="btn ghost" id="installBtn">Install as app on this phone</button></div>
+
+<!-- MY PROFILE -->
+<section class="view active" id="view-me">
+  <div class="card">
+    <div class="eyebrow">Your profile</div>
+    <p class="small muted" style="margin-top:-4px">Type what's on your Hinge / Aisle / any profile. Nothing leaves your phone — it's saved only on this device.</p>
+    <label class="field">Photos (how many you have)
+      <input type="number" id="me-photos" min="0" max="12" value="0"/></label>
+    <label class="field">Bio / about you
+      <textarea id="me-bio" rows="4" placeholder="What you actually do and enjoy — specifics start conversations."></textarea></label>
+    <label class="field">Prompts answered (Hinge) / comments (Aisle) — how many
+      <input type="number" id="me-prompts" min="0" max="10" value="0"/></label>
+    <label class="field">Your interests (comma separated)
+      <input id="me-interests" placeholder="hiking, street food, cricket, cinema"/></label>
+    <button class="btn" id="me-save">Score my profile</button>
+  </div>
+
+  <div class="card" id="me-result" style="display:none">
+    <div class="eyebrow">Profile score</div>
+    <div class="dial-wrap">
+      <div class="dial" id="me-dial"></div>
+      <div>
+        <div class="verdict" id="me-verdict"></div>
+        <div class="small muted" id="me-verdict-sub"></div>
+      </div>
+    </div>
+    <div style="margin-top:14px" id="me-subs"></div>
+    <div class="eyebrow" style="margin-top:16px">What to fix</div>
+    <ul class="tips" id="me-tips"></ul>
+    <div class="eyebrow" style="margin-top:16px">Local angle</div>
+    <ul class="tips" id="me-local"></ul>
+  </div>
+</section>
+
+<!-- A MATCH -->
+<section class="view" id="view-match">
+  <div class="card">
+    <div class="eyebrow">Rate a match</div>
+    <p class="small muted" style="margin-top:-4px">Enter only what's visible on their profile. This never contacts anyone or reads the app — you're in control.</p>
+    <label class="field">Their name (just for you)
+      <input id="m-name" placeholder="optional"/></label>
+    <div class="row">
+      <label class="field">Age
+        <input type="number" id="m-age" min="18" max="99" placeholder="—"/></label>
+      <label class="field">Distance km (blank if hidden)
+        <input type="number" id="m-dist" min="0" step="0.1" placeholder="Hinge/Aisle hide this"/></label>
+    </div>
+    <label class="field">Their bio / prompts (paste the text)
+      <textarea id="m-bio" rows="4" placeholder="Their about text and prompt answers."></textarea></label>
+    <label class="field">Their interests (comma separated)
+      <input id="m-interests" placeholder="travel, dogs, coffee, cinema"/></label>
+    <label class="field">Their photo count
+      <input type="number" id="m-photos" min="0" max="12" value="0"/></label>
+    <button class="btn alt" id="m-rate">Rate compatibility</button>
+  </div>
+
+  <div class="card" id="m-result" style="display:none">
+    <div class="eyebrow">Compatibility</div>
+    <div class="dial-wrap">
+      <div class="dial" id="m-dial"></div>
+      <div>
+        <div class="verdict" id="m-verdict"></div>
+        <div class="small muted" id="m-zone"></div>
+      </div>
+    </div>
+    <div class="eyebrow" style="margin-top:16px">Why</div>
+    <ul class="tips" id="m-reasons"></ul>
+    <div id="m-shared" style="margin-top:12px"></div>
+    <div class="eyebrow" style="margin-top:12px">Openers (copy one if you like it — nothing is ever sent)</div>
+    <div id="m-starters"></div>
+    <button class="btn ghost" id="m-log" style="margin-top:10px">I matched — log it</button>
+  </div>
+</section>
+
+<!-- SETTINGS / DATA -->
+<section class="view" id="view-more">
+  <div class="card">
+    <div class="eyebrow">Distance weighting</div>
+    <p class="small muted" style="margin-top:-4px">Hinge and Aisle hide distance, so compatibility carries the score. Turn this up only if you use an app that shows km (Tinder/Bumble/OkCupid web).</p>
+    <label class="field">How much distance matters
+      <select id="dist-imp">
+        <option value="off">Off — apps hide it (Hinge/Aisle)</option>
+        <option value="low">Low</option>
+        <option value="med">Medium</option>
+        <option value="high">High</option>
+      </select></label>
+  </div>
+  <div class="card">
+    <div class="eyebrow">Your logged matches</div>
+    <div id="log-summary" class="small muted">No matches logged yet.</div>
+  </div>
+  <div class="card">
+    <div class="eyebrow">Privacy & data</div>
+    <p class="small muted">Everything stays in this browser's local storage on your device. No servers, no accounts, no scraping, no auto-liking or messaging. This is a calculator you type into.</p>
+    <button class="btn ghost" id="wipe">Wipe all my data</button>
+  </div>
+  <footer>
+    Works with any dating app because you enter the visible details yourself — no app access needed. Doesn't bypass anything or break any app's terms. Compatibility uses interests, bio substance and prompts only; it never guesses sensitive traits.
+  </footer>
+</section>
+
+<nav class="tabbar">
+  <button data-tab="me" aria-current="true"><span class="ico">◔</span>My profile</button>
+  <button data-tab="match"><span class="ico">♥</span>Rate match</button>
+  <button data-tab="more"><span class="ico">⚙</span>Data</button>
+</nav>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k,d){ try{return JSON.parse(localStorage.getItem('ml_'+k)) ?? d}catch{return d} },
+  set(k,v){ localStorage.setItem('ml_'+k, JSON.stringify(v)) },
+  del(k){ localStorage.removeItem('ml_'+k) }
+};
+const norm = s => s.trim().toLowerCase();
+const parseList = s => s.split(',').map(x=>x.trim()).filter(Boolean);
+const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+
+/* ---------- dial renderer ---------- */
+function dial(el, pct, color){
+  const r=48, c=2*Math.PI*r, off=c*(1-pct/100);
+  const cls = pct>=75?'hi':pct>=50?'mid':'lo';
+  el.innerHTML = `<svg width="112" height="112" viewBox="0 0 112 112">
+    <circle cx="56" cy="56" r="${r}" fill="none" stroke="#f0e6ee" stroke-width="10"/>
+    <circle cx="56" cy="56" r="${r}" fill="none" stroke="${color}" stroke-width="10"
+      stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/>
+  </svg><div class="num">${Math.round(pct)}<small>/100</small></div>`;
+  return cls;
+}
+
+/* ---------- profile audit ---------- */
+function auditOwn(me){
+  const photos = clamp(me.photos*20 + (me.photos>=4?20:0),0,100);
+  const bioLen = me.bio.trim().length;
+  const bio = bioLen===0?0:clamp(30 + Math.floor(bioLen/25)*8,0,100);
+  const prompts = clamp(me.prompts*30+10,0,100);
+  const parts=[me.photos>0,bioLen>0,me.prompts>0,me.interests.length>0].filter(Boolean).length;
+  const completeness=parts*25;
+  const total=Math.round(photos*.35+bio*.25+prompts*.2+completeness*.2);
+  const tips=[];
+  if(me.photos<4) tips.push("Add photos until you have 4–6: one clear face photo first, then variety.");
+  if(bioLen<60) tips.push("Expand your bio to 2–4 sentences — specifics beat generic lines.");
+  if(me.prompts<2) tips.push("Answer at least 2 prompts / add comments people can reply to.");
+  if(me.interests.length<3) tips.push("List 3–5 genuine interests so matching has real signal.");
+  const local=[];
+  const has = w => me.bio.toLowerCase().includes(w);
+  if(!['café','cafe','trail','park','market','gym','temple','beach','local'].some(has))
+    local.push("Name one real place or activity you enjoy near you — gives locals an easy opener. Only mention what's true.");
+  local.push("If your app has an official Boost, that's the legit way to get seen. This tool never fakes visibility.");
+  return {total,photos,bio,prompts,completeness,tips,local};
+}
+
+/* ---------- compatibility ---------- */
+function shared(a,b){const s=new Set(a.map(norm));return b.filter(x=>s.has(norm(x)))}
+function distScore(km){ if(km==null) return null;
+  if(km<=1)return 100; if(km<=3)return 90; if(km<=5)return 80; if(km<=10)return 65; if(km<=20)return 40; return 20; }
+function compat(m, me){
+  const sh=shared(me.interests,m.interests).length;
+  const interest=Math.min(50,sh*12);
+  const bio=Math.min(30,Math.floor(m.bio.trim().length/20)*5);
+  const prompt=Math.min(20,(m.bio.match(/\?/g)?.length||0)*7 + (m.bio.trim().length>120?7:0));
+  return Math.min(100, interest+bio+prompt);
+}
+function convo(m){
+  let s=0; if(m.bio.includes('?'))s+=15; s+=Math.min(30,m.interests.length*6);
+  if(m.bio.trim().length>80)s+=20; s+=Math.min(35,Math.floor(m.bio.trim().length/40)*7);
+  return Math.min(100,s);
+}
+function quality(m){ return Math.min(100, Math.min(40,m.photos*10)+Math.min(35,Math.floor(m.bio.trim().length/30)*7)); }
+
+function rate(m, me, distImp){
+  const compatS=compat(m,me), convoS=convo(m), qualS=quality(m);
+  const sh=shared(me.interests,m.interests);
+  const sharedS=Math.min(100,sh.length*20);
+  const d=distScore(m.dist);
+  // weights adapt: with distance off/hidden, compatibility leads
+  let w;
+  if(distImp==='off' || d==null) w={d:0,compat:.5,shared:.2,convo:.18,qual:.12};
+  else{
+    const ds={low:.2,med:.35,high:.5}[distImp];
+    const rest=1-ds; const base={compat:.5,shared:.2,convo:.18,qual:.12};
+    w={d:ds,compat:base.compat*rest,shared:base.shared*rest,convo:base.convo*rest,qual:base.qual*rest};
+  }
+  const final=Math.round((d??0)*w.d + compatS*w.compat + sharedS*w.shared + convoS*w.convo + qualS*w.qual);
+  const reasons=[];
+  if(d!=null&&d>=90)reasons.push("Very close to you");
+  else if(d!=null&&d>=80)reasons.push("Nearby");
+  if(sh.length>=2)reasons.push(sh.length+" shared interests");
+  if(convoS>=60)reasons.push("Good conversation potential");
+  if(qualS>=70)reasons.push("Detailed, complete profile");
+  if(m.bio.trim().length<40)reasons.push("Thin bio — less to go on (not a dealbreaker)");
+  const zone = d==null? "distance hidden by app" :
+    d>=90?"very close":d>=80?"nearby":d>=65?"local area":"further away";
+  return {final,compatS,sh,reasons,zone};
+}
+
+function starters(interests,bio){
+  const out=[]; const f=interests[0];
+  if(f){
+    out.push(["Interest-based",`They mention ${f}. "What's the best ${f.toLowerCase()} experience you've had lately?"`]);
+    out.push(["Casual",`"Saw ${f.toLowerCase()} on your profile — total beginner here, worth trying?"`]);
+  }
+  if(bio.trim()) out.push(["Specific","Pick one exact line from their bio and ask a real follow-up about it."]);
+  out.push(["Light","\"Serious question first: most controversial food opinion, go.\""]);
+  return out;
+}
+
+/* ---------- wiring: my profile ---------- */
+function loadMe(){
+  const m=store.get('me',null); if(!m)return;
+  $('#me-photos').value=m.photos; $('#me-bio').value=m.bio;
+  $('#me-prompts').value=m.prompts; $('#me-interests').value=m.interests.join(', ');
+}
+$('#me-save').onclick=()=>{
+  const me={photos:+$('#me-photos').value||0,bio:$('#me-bio').value,
+    prompts:+$('#me-prompts').value||0,interests:parseList($('#me-interests').value)};
+  store.set('me',me);
+  const r=auditOwn(me);
+  const cls=dial($('#me-dial'),r.total,'var(--raspberry)');
+  const v=$('#me-verdict'); v.className='verdict '+cls;
+  v.textContent = r.total>=75?"Strong":r.total>=50?"Solid, room to grow":"Needs work";
+  $('#me-verdict-sub').textContent = r.total>=75?"You're presenting well.":"A few fixes lift this fast.";
+  $('#me-subs').innerHTML = [['Photos',r.photos],['Bio',r.bio],['Prompts',r.prompts],['Completeness',r.completeness]]
+    .map(([k,val])=>`<div class="subscore"><span>${k}</span><b>${val}</b><div class="meter"><i style="width:${val}%"></i></div></div>`).join('');
+  $('#me-tips').innerHTML = r.tips.length? r.tips.map(t=>`<li>${t}</li>`).join('') : '<li>Looking good — no urgent fixes.</li>';
+  $('#me-local').innerHTML = r.local.map(t=>`<li>${t}</li>`).join('');
+  $('#me-result').style.display='block';
+  $('#me-result').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+
+/* ---------- wiring: match ---------- */
+let lastMatch=null;
+$('#m-rate').onclick=()=>{
+  const me=store.get('me',{photos:0,bio:'',prompts:0,interests:[]});
+  const distVal=$('#m-dist').value;
+  const m={name:$('#m-name').value,age:+$('#m-age').value||null,
+    dist:distVal===''?null:+distVal, bio:$('#m-bio').value,
+    interests:parseList($('#m-interests').value),photos:+$('#m-photos').value||0};
+  lastMatch=m;
+  const distImp=store.get('distImp','off');
+  const r=rate(m,me,distImp);
+  const cls=dial($('#m-dial'),r.final,'var(--teal)');
+  const v=$('#m-verdict'); v.className='verdict '+cls;
+  v.textContent = r.final>=75?"Great fit":r.final>=50?"Worth a look":"Low overlap";
+  $('#m-zone').textContent = (m.name?m.name+' · ':'') + r.zone;
+  $('#m-reasons').innerHTML = r.reasons.length? r.reasons.map(t=>`<li>${t}</li>`).join('') : '<li>Not much visible info to judge on yet.</li>';
+  $('#m-shared').innerHTML = r.sh.length? '<div class="small muted" style="margin-bottom:6px">Shared with you</div>'+r.sh.map(x=>`<span class="chip">${esc(x)}</span>`).join('') : '';
+  const starterList = starters(m.interests,m.bio);
+  $('#m-starters').innerHTML = starterList.map((s,i)=>
+    `<div class="starter"><span class="tone">${esc(s[0])}</span>${esc(s[1])}<button class="copy" data-i="${i}">Copy</button></div>`).join('');
+  document.querySelectorAll('#m-starters .copy').forEach(b=>b.onclick=()=>{
+    const txt=starterList[+b.dataset.i][1];
+    navigator.clipboard?.writeText(txt); b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',1200);
+  });
+  $('#m-result').style.display='block';
+  $('#m-result').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+$('#m-log').onclick=()=>{
+  if(!lastMatch)return;
+  const log=store.get('log',[]);
+  log.unshift({dist:lastMatch.dist,at:Date.now()}); store.set('log',log.slice(0,500));
+  renderLog(); $('#m-log').textContent='Logged ✓'; setTimeout(()=>$('#m-log').textContent='I matched — log it',1400);
+};
+
+/* ---------- more ---------- */
+function renderLog(){
+  const log=store.get('log',[]);
+  if(!log.length){ $('#log-summary').textContent='No matches logged yet.'; return; }
+  const withDist=log.filter(x=>x.dist!=null);
+  let txt=`${log.length} match${log.length>1?'es':''} logged.`;
+  if(withDist.length>=5){
+    const bands=[['0–1',d=>d<=1],['1–3',d=>d>1&&d<=3],['3–5',d=>d>3&&d<=5],['5–10',d=>d>5&&d<=10],['10+',d=>d>10]];
+    const counts=bands.map(([l,f])=>[l,withDist.filter(x=>f(x.dist)).length]);
+    const best=counts.reduce((a,b)=>b[1]>a[1]?b:a);
+    txt+=` Best band so far: ${best[0]} km.`;
+  } else if(withDist.length){ txt+=' Add a few more with distance to see your best range.'; }
+  $('#log-summary').textContent=txt;
+}
+$('#dist-imp').onchange=e=>store.set('distImp',e.target.value);
+$('#wipe').onclick=()=>{ if(confirm('Erase all Match Lab data on this device?')){
+  ['me','log','distImp'].forEach(store.del); location.reload(); }};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabbar button').forEach(x=>x.setAttribute('aria-current','false'));
+  b.setAttribute('aria-current','true');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $('#view-'+({me:'me',match:'match',more:'more'})[b.dataset.tab]).classList.add('active');
+  scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------- install ---------- */
+let deferredPrompt=null;
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e;
+  document.querySelector('.installbar').style.display='block';
+  $('#installBtn').onclick=async()=>{ deferredPrompt.prompt(); await deferredPrompt.userChoice;
+    deferredPrompt=null; document.querySelector('.installbar').style.display='none'; };
+});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- init ---------- */
+loadMe();
+$('#dist-imp').value=store.get('distImp','off');
+renderLog();
+</script>
+</body>
+</html>

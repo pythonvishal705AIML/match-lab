@@ -1,0 +1,17 @@
+{
+  "name": "Match Lab",
+  "short_name": "Match Lab",
+  "description": "Score your dating profile, rate compatibility, and get openers — works with any app.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#f5f2f8",
+  "theme_color": "#241e33",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
