@@ -2,17 +2,20 @@
 
 A tiny app that scores your dating profile, rates a match's compatibility, and hands you openers — for **any** app (Hinge, Aisle, Tinder, Bumble, anything). It works by you typing in what's visible on a profile, so it needs no access to the app itself: nothing is scraped, no account is touched, nothing is liked or messaged for you.
 
-## Install on your phone
+## Live app
 
-**Easiest (no hosting):** email/AirDrop `index.html` to your phone and open it. It runs fully offline. To pin it: browser menu → **Add to Home Screen**.
+**https://pythonvishal705aiml.github.io/match-lab/**
 
-**As a real installable app (recommended):** host the 4 files on any static host, then open the URL on your phone and tap **Install as app** (Android/Chrome) or **Share → Add to Home Screen** (iPhone/Safari).
+Open that on your phone, then:
+- **Android / Chrome:** tap the **Install as app** button (or menu ⋮ → *Add to Home screen*).
+- **iPhone / Safari:** **Share** → **Add to Home Screen**.
 
-Free hosting options that need zero backend:
-- **GitHub Pages** — push these files to a repo, enable Pages.
-- **Netlify Drop** — drag the folder onto app.netlify.com/drop.
+It then runs offline like a normal app, with its own icon. All your data stays in that browser on that device.
 
-Files that must sit together: `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`.
+## Other ways to run it
+
+- **`match-lab-standalone.html`** — the whole app in one file. Email / WhatsApp it to yourself, open it on your phone, then *Add to Home Screen*. No hosting needed; runs fully offline.
+- **Any static host** — the four files `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg` must sit together in the same folder. Drag that folder onto [app.netlify.com/drop](https://app.netlify.com/drop) for an instant alternate URL.
 
 ## What it does
 
@@ -25,3 +28,15 @@ Files that must sit together: `index.html`, `manifest.webmanifest`, `sw.js`, `ic
 - Compatibility uses interests, bio substance, and prompts only — it never guesses sensitive traits.
 - Hinge and Aisle hide distance, so on those the score leans on compatibility. Distance weighting is useful only on apps that display km.
 - This is a calculator, not an automation tool. You decide who to like, match, or message — every time.
+
+## Updating it later
+
+Edit the files, then from this folder:
+
+```
+git add -A
+git commit -m "your change"
+git push
+```
+
+GitHub Pages redeploys in ~30 seconds. Because the service worker caches assets, bump `CACHE = 'matchlab-vN'` in `sw.js` whenever you change `index.html` so returning visitors get the new version.
