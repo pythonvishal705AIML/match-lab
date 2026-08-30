@@ -15,7 +15,7 @@ It then runs offline like a normal app, with its own icon. All your data stays i
 ## Other ways to run it
 
 - **`match-lab-standalone.html`** — the whole app in one file. Email / WhatsApp it to yourself, open it on your phone, then *Add to Home Screen*. No hosting needed; runs fully offline.
-- **Any static host** — the four files `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg` must sit together in the same folder. Drag that folder onto [app.netlify.com/drop](https://app.netlify.com/drop) for an instant alternate URL.
+- **Any static host** — keep the whole folder together (`index.html`, `manifest.webmanifest`, `sw.js`, and the `icon*` / `favicon*` / `apple-touch-icon` image files). Drag it onto [app.netlify.com/drop](https://app.netlify.com/drop) for an instant alternate URL. `match-lab-standalone.html` is self-contained and does not need the others.
 
 ## What it does
 
